@@ -59,3 +59,9 @@ def test_t3_export_import_roundtrip(diagram):
     assert r.status_code == 201 and r.json()["warnings"] == []
     d2 = client.get(f"/diagrams/{r.json()['diagram_id']}").json()
     assert [m["label"] for m in d2["messages"]] == ["ping"]
+
+
+def test_t3_import_rejects_duplicate_names(diagram):
+    pid = diagram[0]
+    code = '@startuml\nparticipant "A" as X\nparticipant "A" as Y\nX -> Y : hi\n@enduml'
+    assert client.post(f"/projects/{pid}/import", json={"code": code}).status_code == 422

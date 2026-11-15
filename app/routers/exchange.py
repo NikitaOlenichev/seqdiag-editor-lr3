@@ -83,6 +83,9 @@ def import_diagram(project_id: int, data: ImportIn, db: Session = Depends(get_db
         raise HTTPException(422, str(e)) from e
     # импортированная модель проходит проверку Т2 (поток 4.2 → 3 из DFD ЛР№1)
     report = Validator().run_validation(d)
+    dup = [i.message for i in report.issues if i.rule_code == "V2"]
+    if dup:  # уникальность имён участников закреплена в БД — такую диаграмму сохранить нельзя
+        raise HTTPException(422, "импорт отклонён: " + "; ".join(dup))
     dorm = models.DiagramORM(project_id=project_id, name=d.name)
     db.add(dorm)
     db.flush()
