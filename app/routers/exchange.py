@@ -46,20 +46,18 @@ class FileStorage:
 class ExportService:
     MEDIA = {ExportFormat.puml: "text/plain; charset=utf-8", ExportFormat.png: "image/png", ExportFormat.svg: "image/svg+xml"}
 
-    def __init__(self, db: Session):
-        self.repo = DiagramRepository(db)
-
-    def export_diagram(self, diagram_id: int, fmt: ExportFormat) -> tuple[bytes, str]:
-        diagram = self.repo.to_domain(self.repo.get(diagram_id))
+    def export_diagram(self, diagram, fmt: ExportFormat) -> tuple[bytes, str]:
+        """Сигнатура как в ЛР№2: ExportService.exportDiagram(diagram, format)."""
         code = PlantUmlGenerator().generate_plantuml(diagram)
         data = code.encode() if fmt == ExportFormat.puml else ImageRenderer().render(code, fmt)
-        path = FileStorage().save_file(f"diagram_{diagram_id}.{fmt.value}", data)
+        path = FileStorage().save_file(f"diagram_{diagram.id}.{fmt.value}", data)
         return data, path
 
 
 @router.get("/diagrams/{diagram_id}/export")
 def export_diagram(diagram_id: int, format: ExportFormat = ExportFormat.puml, db: Session = Depends(get_db)):
-    data, path = ExportService(db).export_diagram(diagram_id, format)
+    repo = DiagramRepository(db)
+    data, path = ExportService().export_diagram(repo.to_domain(repo.get(diagram_id)), format)
     return Response(data, media_type=ExportService.MEDIA[format], headers={"X-Saved-To": path})
 
 
