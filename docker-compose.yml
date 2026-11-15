@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: seqdiag
+      POSTGRES_USER: seqdiag
+      POSTGRES_PASSWORD: seqdiag
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seqdiag"]
+      interval: 5s
+      retries: 10
+
+  plantuml:
+    image: plantuml/plantuml-server:jetty
+    expose:
+      - "8080"
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://seqdiag:seqdiag@db:5432/seqdiag
+      PLANTUML_URL: http://plantuml:8080
+      STORAGE_DIR: /app/storage
+    volumes:
+      - exports:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      plantuml:
+        condition: service_started
+
+volumes:
+  pgdata:
+  exports:
