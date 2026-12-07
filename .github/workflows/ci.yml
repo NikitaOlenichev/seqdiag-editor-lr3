@@ -50,6 +50,6 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/nikitaolenichev/seqdiag-editor-lr3:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
