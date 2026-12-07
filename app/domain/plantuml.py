@@ -76,7 +76,7 @@ class PlantUmlParser:
         stack: list[Fragment] = []
         operand: list[int] = []
         seq = 0
-        lines = [l.strip() for l in code.strip().splitlines()]
+        lines = [line.strip() for line in code.strip().splitlines()]
         if not lines or lines[0] != "@startuml" or lines[-1] != "@enduml":
             raise ValueError("код должен начинаться с @startuml и заканчиваться @enduml")
 
